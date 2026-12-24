@@ -1,19 +1,29 @@
 # MongoDB → Jenkins Dispatcher
 
-Apply status rules across two MongoDB servers and queue Jenkins builds only when records change.
+**19 documents change. One build enters the queue.** Two MongoDB servers can match the same rule. The dispatcher groups pending requests by Jenkins job name before triggering a build.
+
+![Demo showing 12 east and 7 west updates feeding one job](docs/dispatch.svg)
+
+### Follow a rule
+
+| Match | Write | Dispatch |
+| --- | --- | --- |
+| User `sample`, website `101`, status `0` | Set status to `209` | Queue `sample-build` when at least one document changes |
+
+[Rule definition](rules.example.yaml) · [Dispatcher source](multi_server_automation.py) · [Mocked databases](demo.py)
+
+The offline run checks the update filter and reads the pending job back from a temporary queue.
+
+<details>
+<summary>View the offline terminal run</summary>
 
 ![19 changes, one build request — synthetic demo output](docs/snapshot.svg)
 
-**19 changes, one build request** · [Plain text](docs/output.txt)
+[Read the demo output](docs/output.txt)
 
-Both servers match the same rule. The dispatcher saves the job name in a set, so the two updates produce one pending build. The demo uses a temporary queue and mocked databases.
+</details>
 
-```mermaid
-flowchart LR
-    A["YAML rules"] --> B["Status update"] --> C["Job queue"] --> D["Jenkins"]
-```
-
-## Try it offline
+## Reproduce the dispatch
 
 Use Python 3.11 or newer. From the repository root on Linux or macOS, run
 
