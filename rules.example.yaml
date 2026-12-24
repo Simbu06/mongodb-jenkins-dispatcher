@@ -1,0 +1,6 @@
+rules:
+  - websitecode: 101
+    username: sample
+    old_status: 0
+    new_status: 209
+    jenkins_job: sample-build
